@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forte Masquerade — Голосование</title>
+  <style>
+    :root {
+      --bg: #120815;
+      --card: #220e28;
+      --card-2: #2b1233;
+      --accent: #e11d74;
+      --gold: #f5c451;
+      --text: #fff7fb;
+      --muted: #c8a8be;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #2e1136, var(--bg));
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+      color: var(--gold);
+      letter-spacing: 0.5px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(225, 29, 116, 0.22);
+      border: 1px solid var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .meta {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .admin-bar {
+      margin: 14px 0 18px;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .admin-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .mode-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    .mode-pill.admin {
+      background: rgba(245, 196, 81, 0.2);
+      color: var(--gold);
+      border: 1px solid rgba(245, 196, 81, 0.45);
+    }
+
+    .login-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .login-row input {
+      flex: 1;
+      min-width: 170px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .stage-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost {
+      background: #33173c;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #1a0b1f;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+      gap: 10px;
+    }
+
+    .num-card {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(245, 196, 81, 0.25);
+      border-radius: 14px;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .num-card .num {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .num-card .cnt {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .num-card.selected {
+      background: var(--accent);
+      border-color: var(--gold);
+    }
+
+    .num-card.selected .num,
+    .num-card.selected .cnt {
+      color: #fff;
+    }
+
+    .submit-box {
+      margin-top: 18px;
+      background: var(--card);
+      border: 1px solid rgba(245, 196, 81, 0.3);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .msg {
+      margin-top: 12px;
+      text-align: center;
+      min-height: 20px;
+      font-size: 14px;
+      color: var(--gold);
+    }
+
+    .panel {
+      margin-top: 20px;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: var(--gold);
+    }
+
+    .leader-item {
+      margin-bottom: 12px;
+    }
+
+    .leader-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .leader-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 14px;
+      margin-bottom: 5px;
+      gap: 8px;
+    }
+
+    .tag-final {
+      font-size: 11px;
+      color: var(--gold);
+      background: rgba(245, 196, 81, 0.14);
+      border: 1px solid rgba(245, 196, 81, 0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Forte Masquerade</h1>
+      <div id="roundBadge" class="badge">Загрузка...</div>
+      <div id="totalVotesInfo" class="meta">Всего голосов в раунде: 0</div>
+    </header>
+
+    <section class="admin-bar">
+      <div class="admin-header">
+        <span>Режим для гостей: только выбор номера и голосование.</span>
+        <span id="modePill" class="mode-pill">Режим гостя</span>
+      </div>
+
+      <div id="adminLoginBox" class="login-row">
+        <input id="pinInput" type="password" placeholder="PIN-код администратора (по умолчанию 1414)" autocomplete="off" />
+        <button type="button" class="btn-ghost" onclick="loginAdmin()">Войти как админ</button>
+      </div>
+
+      <div id="adminControlsBox" class="stage-controls" style="display: none;">
+        <button type="button" class="btn-ghost" onclick="setRound1()">Раунд 1 (50 номеров)</button>
+        <button type="button" class="btn-gold" onclick="setFinal()">Финал (ТОП-3 с нуля)</button>
+        <button type="button" class="btn-ghost" onclick="logoutAdmin()">Выйти из админа</button>
+      </div>
+    </section>
+
+    <div id="grid" class="grid"></div>
+
+    <div class="submit-box">
+      <div>Выбран номер: <strong id="selectedText">—</strong></div>
+      <button id="voteBtn" type="button" class="btn-gold" onclick="sendVote()" disabled>Голосовать</button>
+    </div>
+
+    <div id="msg" class="msg"></div>
+
+    <section class="panel">
+      <h2>Онлайн-рейтинг и шкала лидеров</h2>
+      <div id="ranking"></div>
+    </section>
+  </div>
+
+  <script>
+    let currentState = null;
+    let selectedNum = null;
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function setMsg(text) {
+      document.getElementById("msg").textContent = text;
+    }
+
+    async function fetchState() {
+      const res = await fetch("/api/state", { cache: "no-store" });
+      if (!res.ok) return;
+      currentState = await res.json();
+      render();
+    }
+
+    async function loginAdmin() {
+      const pinEl = document.getElementById("pinInput");
+      const pin = pinEl.value.trim();
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin })
+      });
+      const data = await res.json();
+      if (res.ok && data.state) {
+        currentState = data.state;
+        pinEl.value = "";
+        setMsg("Вы вошли в режим администратора.");
+        render();
+      } else {
+        setMsg(data.error || "Не удалось войти");
+      }
+    }
+
+    async function logoutAdmin() {
+      const res = await fetch("/api/admin/logout", { method: "POST" });
+      const data = await res.json();
+      if (res.ok && data.state) {
+        currentState = data.state;
+        setMsg("Вы вышли из режима администратора.");
+        render();
+      }
+    }
+
+    async function sendVote() {
+      if (!selectedNum || !currentState || currentState.hasVoted) return;
+      const res = await fetch("/api/vote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ number: selectedNum })
+      });
+      const data = await res.json();
+      if (res.ok && data.state) {
+        currentState = data.state;
+        setMsg(`Голос за № ${pad2(selectedNum)} засчитан!`);
+        selectedNum = null;
+        render();
+      } else {
+        setMsg(data.error || "Не удалось отправить голос");
+        await fetchState();
+      }
+    }
+
+    async function setRound1() {
+      const res = await fetch("/api/start-round-1", { method: "POST" });
+      const data = await res.json();
+      if (res.ok && data.state) {
+        currentState = data.state;
+        selectedNum = null;
+        setMsg("Запущен Раунд 1: голосуем за номера 01–50.");
+        render();
+      } else {
+        setMsg(data.error || "Доступ запрещён");
+      }
+    }
+
+    async function setFinal() {
+      const res = await fetch("/api/start-final", { method: "POST" });
+      const data = await res.json();
+      if (res.ok && data.state) {
+        currentState = data.state;
+        selectedNum = null;
+        setMsg("Суперфинал запущен! Выбраны 3 лидера, счётчики обнулены.");
+        render();
+      } else {
+        setMsg(data.error || "Доступ запрещён");
+      }
+    }
+
+    function render() {
+      if (!currentState) return;
+
+      const isAdmin = Boolean(currentState.isAdmin);
+      const pill = document.getElementById("modePill");
+      pill.textContent = isAdmin ? "Режим администратора" : "Режим гостя";
+      pill.className = isAdmin ? "mode-pill admin" : "mode-pill";
+
+      document.getElementById("adminLoginBox").style.display = isAdmin ? "none" : "flex";
+      document.getElementById("adminControlsBox").style.display = isAdmin ? "flex" : "none";
+
+      const badge = document.getElementById("roundBadge");
+      badge.textContent =
+        currentState.round === 1
+          ? "Раунд 1: Отбор 3 финалистов (№ 01–50)"
+          : "Раунд 2: Суперфинал среди ТОП-3 (счёт с нуля)";
+
+      document.getElementById("totalVotesInfo").textContent =
+        `Всего голосов в раунде: ${currentState.totalVotes}`;
+
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+
+      currentState.activeNumbers.forEach((num) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "num-card" + (selectedNum === num ? " selected" : "");
+        btn.disabled = currentState.hasVoted;
+        btn.innerHTML = `
+          <span class="num">${pad2(num)}</span>
+          <span class="cnt">${currentState.votes[num] || 0}</span>
+        `;
+        btn.onclick = () => {
+          if (currentState.hasVoted) return;
+          selectedNum = num;
+          render();
+        };
+        grid.appendChild(btn);
+      });
+
+      document.getElementById("selectedText").textContent = selectedNum
+        ? `№ ${pad2(selectedNum)}`
+        : "—";
+
+      const voteBtn = document.getElementById("voteBtn");
+      voteBtn.disabled = currentState.hasVoted || !selectedNum;
+      voteBtn.textContent = currentState.hasVoted ? "Вы уже проголосовали" : "Голосовать";
+
+      const rankingEl = document.getElementById("ranking");
+      const list =
+        currentState.round === 1
+          ? currentState.ranked.slice(0, 10)
+          : currentState.ranked;
+
+      const maxVotes = currentState.maxVotes || 0;
+      const totalVotes = currentState.totalVotes || 0;
+
+      rankingEl.innerHTML = list
+        .map((num, i) => {
+          const v = currentState.votes[num] || 0;
+          const widthPct = maxVotes > 0 ? Math.round((v / maxVotes) * 100) : 0;
+          const sharePct = totalVotes > 0 ? Math.round((v / totalVotes) * 100) : 0;
+          const top3Badge =
+            currentState.round === 1 && i < 3
+              ? `<span class="tag-final">ТОП-3</span>`
+              : "";
+
+          return `
+            <div class="leader-item">
+              <div class="leader-top">
+                <span>${i + 1}. <strong>№ ${pad2(num)}</strong>${top3Badge}</span>
+                <span><strong>${v}</strong> гол. (${sharePct}%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: ${widthPct}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    fetchState();
+    setInterval(fetchState, 1500);
+  </script>
+</body>
+</html>
