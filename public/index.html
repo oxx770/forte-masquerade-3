@@ -309,6 +309,8 @@
   <script>
     let currentState = null;
     let selectedNum = null;
+    const POLL_MS = 8000;
+    let pollTimer = null;
 
     function pad2(n) {
       return String(n).padStart(2, "0");
@@ -481,8 +483,19 @@
         .join("");
     }
 
+    function startPolling() {
+      if (pollTimer) return;
+      pollTimer = setInterval(() => {
+        if (!document.hidden) fetchState();
+      }, POLL_MS);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) fetchState();
+    });
+
     fetchState();
-    setInterval(fetchState, 1500);
+    startPolling();
   </script>
 </body>
 </html>
